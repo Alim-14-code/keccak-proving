@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Private-length pad10*1 selector monotonicity: exactly one quadratic constraint, sharp characteristic threshold 67",
+  "claim": "`Contribution.result` proves the exact monotonicity-enforcement law for the 135-bit unary private-length selector t = (t_0,...,t_134) in {0,1}^135 of one-block Keccak-256 pad10*1 proving (rate 1088 bits, message length l <= 135, valid selector t_b = [b < l]). With the rise count R(t) = sum_{b=0}^{133} t_{b+1}(1 - t_b), the theorem proves four exact statements: (1) R(t) <= 67 for every binary length-135 selector; (2) t is a valid threshold (nonincreasing) selector iff R(t) = 0 over the integers; (3) the single quadratic equation R(t) = 0 over a field of characteristic p characterizes valid selectors among binary t whenever p > 67 -- in particular over KoalaBear (p = 2130706433) and KoalaBear^5, monotonicity enforcement costs exactly one quadratic constraint, not 134 adjacent-pair constraints (zero constraints do not suffice, since invalid selectors exist); (4) the characteristic bound is sharp: for every 1 <= p <= 67 there is an invalid length-135 selector with exactly p rises satisfying R(t) = 0 in characteristic p. A fifth clause generalizes (3) to selectors of any length n: R(t) = 0 in characteristic p > floor(n/2) iff t is threshold (e.g. bit-selector 1086 bits: p > 543). The proof is core Lean 4.36.0, imports [], by two-step induction on the selector list; axioms propext and Quot.sound only.",
+  "novelty": "This closes the explicitly stated gap in credited #829 (private-length-selector-validity-defect), whose limitations say verbatim 'No gate count for enforcing monotonicity is claimed', and the same gap in #813 (keccak-pad10star1-private-length-exact-1080-and). #829 proves invalid selectors are dangerous (they prove a strictly longer message) but prices no enforcement; #813 prices masking given a valid unary selector (1,080 AND); #820 prices deriving the selector from a binary length (127 AND). None states an enforcement cost. The new step is the exact characteristic threshold: one quadratic rise-sum equation enforces monotonicity iff char = 0 or char > 67, with sharp p-rise counterexamples below the threshold -- explaining why the trick is sound over KoalaBear but fails over small fields. Novelty search 14 Dec 2026 over all 466 open + 742 closed PRs and 414 research-branch submissions of keccak-proving (titles and bodies; queries pad10, padding, sponge, selector, monotonicity, enforcement, quadratic constraint) found no monotonicity-enforcement result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/829",
+      "relationship": "Closest prior art: proves invalid unary selectors prove a strictly longer message; its limitations explicitly claim no gate count for enforcing monotonicity. This submission prices that enforcement exactly (one quadratic constraint, sharp char threshold)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/813",
+      "relationship": "Exact 1,080 AND masking cost given a valid unary selector; assumes selector validity instead of enforcing it. Complementary cost component."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/820",
+      "relationship": "Exact 127 AND cost of deriving the unary selector from an 8-bit binary length; derivation, not monotonicity enforcement of a witnessed selector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/970",
+      "relationship": "Exact Keccak prefix-reuse fibers for pad10*1 terminal blocks; different quantity (reuse cuts/fibers), no selector enforcement."
+    }
+  ],
+  "research_direction": "pad10*1 private-length proving: exact selector validity enforcement cost",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/829",
+        "title": "Private-length pad10*1 selector validity defect: invalid selectors prove a strictly longer message",
+        "authors": [
+          "keccak-proving contributor"
+        ],
+        "relationship": "States the enforcement gap this lemma closes; selector model (135-bit unary, t_b = [b < l]) taken from this line of work.",
+        "priority_evidence": "Merged credited submission private-length-selector-validity-defect on research branch; limitations field contains the verbatim gap statement."
+      }
+    ],
+    "discovery_basis": "Searched all open (466) and closed (742) PR titles/bodies plus 414 research-branch submissions of MuncleUscles/keccak-proving on 14 Dec 2026 for pad10/padding/sponge/selector/monotonicity/enforcement/quadratic-constraint; the only enforcement-adjacent results are #813/#820/#829, none pricing monotonicity enforcement. Key idea: rise count of a 135-bit selector is at most 67, so one quadratic rise-sum equation is faithful exactly above characteristic 67."
+  },
+  "attribution": {
+    "contributions": "Formalized the selector rise-count model and proved the exact bound, threshold characterization, characteristic threshold with sharp witnesses, and n-bit generalization in core Lean 4.36.0 (imports [], axioms propext and Quot.sound only); novelty search over the full keccak-proving PR/submission ledger.",
+    "wallet": "0x36bEcEEA162EE9E61C4C7D09D7048ca4f08F0DBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Selector bits are assumed binary (witness bits; the binary constraints t_b^2 = t_b are not counted here). The count is quadratic equations in an R1CS/GKR-style constraint model over the stated field, not AND gates or prover rows. Characteristic is modeled as R(t) mod p = 0 for the integer rise count, which equals the field evaluation of the quadratic rise polynomial at binary t. Multi-block selectors are covered only through the general n-bit clause, not priced as a composed circuit. Weighted rise-sums over small fields are not classified.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-pad10-selector-monotonicity-one-quadratic-constraint.json",
+    "reproduce": "Extract the artifact source and compile with Lean 4.36.0 (imports []); theorem Contribution.result, axioms propext and Quot.sound only (subset of propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": []
+}
